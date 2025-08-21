@@ -21,110 +21,34 @@ class PizzaApp extends StatelessWidget {
       title: 'Pizza Advertisement',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(primarySwatch: Colors.red, fontFamily: 'Arial'),
-      home: const PizzaHomePage(),
+      home: PizzaHomePage(),
     );
   }
 }
 
-class PizzaHomePage extends StatefulWidget {
-  const PizzaHomePage({super.key});
+class PizzaHomePage extends StatelessWidget {
+  PizzaHomePage({super.key});
 
-  @override
-  State<PizzaHomePage> createState() => _PizzaHomePageState();
-}
+  final Pizza keishaPizza = Pizza(
+    name: 'KEISHA',
+    description:
+        'Pizza in Italian flat food, best one made in Italy. The biggest pizza in the world! Order now.',
+    image: 'assets/images/01.png',
+  );
 
-class _PizzaHomePageState extends State<PizzaHomePage>
-    with TickerProviderStateMixin {
-  final List<Pizza> pizzas = [
-    Pizza(
-      name: 'KEISHA',
-      description:
-          'Pizza in Italian flat food, best one made in Italy. The biggest pizza in the world! Order now.',
-      image: 'assets/images/01.png',
-    ),
-    Pizza(
-      name: 'RUDO',
-      description:
-          'Pizza in Italian flat food, best one served in The Naples area. It is made with different toppings.',
-      image: 'assets/images/02.png',
-    ),
-    Pizza(
-      name: 'RUFARO',
-      description:
-          'Pizza is an Italian food that was created in Italy The Naples area. It is made with different toppings.',
-      image: 'assets/images/03.png',
-    ),
-    Pizza(
-      name: 'TATIANA',
-      description:
-          'Pizza is an Italian food that was created in Italy The Naples area. It is made with different toppings.',
-      image: 'assets/images/04.png',
-    ),
+  final List<Pizza> smallPizzas = [
+    Pizza(name: 'KEISHA', description: '', image: 'assets/images/01.png'),
+    Pizza(name: 'RUDO', description: '', image: 'assets/images/02.png'),
+    Pizza(name: 'RUFARO', description: '', image: 'assets/images/03.png'),
+    Pizza(name: 'TATIANA', description: '', image: 'assets/images/04.png'),
   ];
-
-  int selectedPizzaIndex = 0;
-  late AnimationController _rotationController;
-  late AnimationController _fadeController;
-  late Animation<double> _rotationAnimation;
-  late Animation<double> _fadeInAnimation;
-
-  @override
-  void initState() {
-    super.initState();
-
-    _rotationController = AnimationController(
-      duration: const Duration(milliseconds: 800),
-      vsync: this,
-    );
-
-    _fadeController = AnimationController(
-      duration: const Duration(milliseconds: 600),
-      vsync: this,
-    );
-
-    _rotationAnimation = Tween<double>(begin: 0, end: 0.5).animate(
-      CurvedAnimation(parent: _rotationController, curve: Curves.easeInOut),
-    );
-
-    _fadeInAnimation = Tween<double>(
-      begin: 0.0,
-      end: 1.0,
-    ).animate(CurvedAnimation(parent: _fadeController, curve: Curves.easeOut));
-
-    // Start initial animation
-    _fadeController.value = 1.0;
-  }
-
-  @override
-  void dispose() {
-    _rotationController.dispose();
-    _fadeController.dispose();
-    super.dispose();
-  }
-
-  void onPizzaTap(int index) async {
-    if (selectedPizzaIndex == index) return;
-
-    // Start rotation and fade out current pizza
-    _rotationController.reset();
-    _rotationController.forward();
-    await _fadeController.reverse();
-
-    // Change the pizza
-    setState(() {
-      selectedPizzaIndex = index;
-    });
-
-    // Fade in new pizza
-    _fadeController.forward();
-  }
 
   Widget buildLogo() {
     return Container(
       width: 50,
       height: 50,
       decoration: const BoxDecoration(
-        color: Colors.red,
+        color: Colors.green,
         shape: BoxShape.circle,
       ),
       child: const Center(
@@ -163,8 +87,7 @@ class _PizzaHomePageState extends State<PizzaHomePage>
     );
   }
 
-  Widget buildPizzaDetails() {
-    final pizza = pizzas[selectedPizzaIndex];
+  Widget buildPizzaDetails(Pizza pizza) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -199,64 +122,33 @@ class _PizzaHomePageState extends State<PizzaHomePage>
           ),
         ),
         const SizedBox(height: 40),
-        buildPizzaSelector(),
+        buildPizzaThumbnails(),
       ],
     );
   }
 
-  Widget buildPizzaSelector() {
+  Widget buildPizzaThumbnails() {
     return Row(
-      children: List.generate(pizzas.length, (index) {
-        final isSelected = index == selectedPizzaIndex;
-        return GestureDetector(
-          onTap: () => onPizzaTap(index),
-          child: Container(
-            margin: const EdgeInsets.only(right: 16),
-            child: Column(
-              children: [
-                AnimatedContainer(
-                  duration: const Duration(milliseconds: 300),
-                  padding: const EdgeInsets.all(4),
-                  decoration: BoxDecoration(
+      children: List.generate(smallPizzas.length, (index) {
+        return Container(
+          margin: const EdgeInsets.only(right: 16),
+          child: ClipOval(
+            child: Image.asset(
+              smallPizzas[index].image,
+              width: 50,
+              height: 50,
+              fit: BoxFit.cover,
+              errorBuilder: (context, error, stackTrace) {
+                return Container(
+                  width: 50,
+                  height: 50,
+                  decoration: const BoxDecoration(
+                    color: Colors.grey,
                     shape: BoxShape.circle,
-                    border: isSelected
-                        ? Border.all(color: Colors.red, width: 2)
-                        : null,
                   ),
-                  child: ClipOval(
-                    child: Image.asset(
-                      pizzas[index].image,
-                      width: 50,
-                      height: 50,
-                      fit: BoxFit.cover,
-                      errorBuilder: (context, error, stackTrace) {
-                        return Container(
-                          width: 50,
-                          height: 50,
-                          decoration: const BoxDecoration(
-                            color: Colors.grey,
-                            shape: BoxShape.circle,
-                          ),
-                          child: const Icon(
-                            Icons.local_pizza,
-                            color: Colors.white,
-                          ),
-                        );
-                      },
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 8),
-                AnimatedContainer(
-                  duration: const Duration(milliseconds: 300),
-                  width: isSelected ? 20 : 0,
-                  height: 3,
-                  decoration: BoxDecoration(
-                    color: Colors.red,
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-              ],
+                  child: const Icon(Icons.local_pizza, color: Colors.white),
+                );
+              },
             ),
           ),
         );
@@ -264,37 +156,21 @@ class _PizzaHomePageState extends State<PizzaHomePage>
     );
   }
 
-  Widget buildMainPizza() {
-    final pizza = pizzas[selectedPizzaIndex];
-    return AnimatedBuilder(
-      animation: Listenable.merge([_rotationController, _fadeController]),
-      builder: (context, child) {
-        return Transform.rotate(
-          angle: _rotationAnimation.value * 2 * 3.14159,
-          child: Opacity(
-            opacity: _fadeInAnimation.value,
-            child: Image.asset(
-              pizza.image,
-              width: 320,
-              height: 320,
-              fit: BoxFit.contain,
-              errorBuilder: (context, error, stackTrace) {
-                return Container(
-                  width: 320,
-                  height: 320,
-                  decoration: BoxDecoration(
-                    color: Colors.grey.shade300,
-                    shape: BoxShape.circle,
-                  ),
-                  child: const Icon(
-                    Icons.local_pizza,
-                    size: 100,
-                    color: Colors.white,
-                  ),
-                );
-              },
-            ),
+  Widget buildMainPizza(Pizza pizza) {
+    return Image.asset(
+      pizza.image,
+      width: 320,
+      height: 320,
+      fit: BoxFit.contain,
+      errorBuilder: (context, error, stackTrace) {
+        return Container(
+          width: 320,
+          height: 320,
+          decoration: BoxDecoration(
+            color: Colors.grey.shade300,
+            shape: BoxShape.circle,
           ),
+          child: const Icon(Icons.local_pizza, size: 100, color: Colors.white),
         );
       },
     );
@@ -314,7 +190,7 @@ class _PizzaHomePageState extends State<PizzaHomePage>
             borderRadius: BorderRadius.circular(20),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(0.1),
+                color: Colors.black.withValues(alpha: 0.1),
                 blurRadius: 20,
                 offset: const Offset(0, 10),
               ),
@@ -345,11 +221,14 @@ class _PizzaHomePageState extends State<PizzaHomePage>
                       flex: 2,
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [buildLogo(), buildPizzaDetails()],
+                        children: [buildLogo(), buildPizzaDetails(keishaPizza)],
                       ),
                     ),
                     // Right side - Main pizza image
-                    Expanded(flex: 2, child: Center(child: buildMainPizza())),
+                    Expanded(
+                      flex: 2,
+                      child: Center(child: buildMainPizza(keishaPizza)),
+                    ),
                   ],
                 ),
               ),
